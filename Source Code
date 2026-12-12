@@ -1,0 +1,206 @@
+#include<iostream>
+using namespace std;
+
+class BankAccount{
+
+    private:
+        int accountNumber=1000;
+        string holderName;
+        double balance;
+        static int count;
+    
+    public:
+        static int getCount(){
+            return count;
+        }
+
+        int getAccountnumber(){
+            return accountNumber;
+        }
+
+        BankAccount(string name, double b){
+            accountNumber+=count;
+            holderName=name;
+            balance=b;
+            count++;
+        }
+        
+        void deposit(double value){
+            balance+=value;
+            cout<<"Money credited"<<endl;
+            cout<<"Current balance:"<<balance<<endl;
+
+        }
+
+        void withdraw(double value){
+            if (value>balance){
+                cout<<"Money can't be withdrawed. Balance Low"<<endl;
+            }
+            else{
+                balance-=value;
+                cout<<"Money withdrawed"<<endl;
+                cout<<"Current Balance:"<<balance<<endl;
+            }
+        }
+
+        void transfer(BankAccount *obj){
+            double val;
+            cout<<"Enter Value:";
+            cin>>val;
+            if(val>0){
+                if(val>balance){
+                    cout<<"Insufficient balance."<<endl;
+                }
+                else{
+                    balance-=val;
+                    obj->balance+=val;
+                    cout<<"Money Transferred"<<endl;
+                    cout<<"Sender's Balance :"<<balance<<endl;
+                    cout<<"Receiver's Balance :"<<obj->balance<<endl;
+                }
+            }
+            else{
+                cout<<"Enter positive value"<<endl;
+            }
+            
+        }
+
+        void checkBalance(){
+            cout<<"Current Balance :"<<this->balance<<endl;
+        }
+
+        static void totalAccounts(){
+            cout<<"Total Accounts:"<<count<<endl;
+        }
+        ~BankAccount(){
+            count--;
+        }
+
+};    
+
+int BankAccount::count=0;
+
+bool isValid(int acn, int check){
+    return (acn-1000>=0 && acn-1000<check);
+}
+
+int main(){
+
+    const int max_acc=100;
+    BankAccount *account[max_acc];
+    int check=BankAccount::getCount();
+    bool running=true;
+    
+    while(running){
+        int choice;
+        cout<<"\n1. Account Creation"<<endl;
+        cout<<"2. Deposit Money"<<endl;
+        cout<<"3. Withdraw Money"<<endl;
+        cout<<"4. Transfer Money"<<endl;
+        cout<<"5. Check Total Accounts Active"<<endl;
+        cout<<"6. Check Balance "<<endl;
+        cout<<"7. Exit\n"<<endl;
+        cout<<"Enter your choice:";
+        cin>>choice;
+        
+        switch(choice){
+            case 1: {
+                if(check<max_acc){
+                    string name;
+                    double initial_balance;
+                    cout<<"Enter Name and Initial Balance: ";
+                    cin>>name>>initial_balance;
+                    if(initial_balance>0){
+                        account[check]=new BankAccount(name,initial_balance);
+                        cout<<"Account Number is:  "<<account[check]->getAccountnumber()<<endl;
+                        check++;
+                    }
+                    else{
+                        cout<<"Invalid Initial Value"<<endl;
+                    }
+                }
+                else{
+                    cout<<"Account cannot be created"<<endl;
+                }
+                break;
+            }
+
+            case 2: {
+                double amt;
+                int acn;
+                cout<<"Enter Amount and Account no. :";
+                cin>>amt>>acn;
+                if (isValid(acn,check) && amt>0){
+                    account[acn-1000]->deposit(amt);
+                }
+                else{
+                    cout<<"Invalid Account Number or Value"<<endl;
+                }
+                break;
+            }
+
+            case 3: {
+                double amt;
+                int acn;
+                cout<<"Enter Amount and Account no. :";
+                cin>>amt>>acn;
+
+                if (isValid(acn,check) && amt>0){
+                    account[acn-1000]->withdraw(amt);
+                }
+                else{
+                    cout<<"Invalid Account Number or Value"<<endl;
+                }
+                break;
+            }
+
+            case 4: {
+                int acn_s,acn_r;
+                cout<<"Enter Account no. of Sender:";
+                cin>>acn_s;
+                cout<<"Enter Account no. of Receiver:";
+                cin>>acn_r;
+                if(isValid(acn_r,check) && isValid(acn_s,check) && acn_r!=acn_s){
+                    account[acn_s-1000]->transfer(account[acn_r-1000]);
+                }
+                else{
+                    cout<<"Invalid Account number!"<<endl;
+                }
+                break;
+            }
+
+            case 5: {
+                BankAccount::totalAccounts();
+                break;
+            }
+
+            case 6: {
+                int acn;
+                cout<<"Enter Account no. ";
+                cin>>acn;
+                if (isValid(acn,check)){
+                    account[acn-1000]->checkBalance();
+                }
+                else{
+                    cout<<"Invalid Account Number!"<<endl;
+                }
+                break;
+            }
+
+            case 7: {
+                running=false;
+                break;
+            }
+
+            default: {
+                cout<<"Invalid Choice"<<endl;
+                break;
+            }
+        }
+    }
+
+    for(int i=0;i<check;i++){
+        delete account[i];
+    }
+    return 0;
+}
